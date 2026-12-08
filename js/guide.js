@@ -732,11 +732,52 @@
       progress.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, window.scrollY / h) : 0) + ')';
       toTop.classList.toggle('show', window.scrollY > 600);
       updateSpy();
+      rememberPlace();
       ticking = false;
     });
   }
+  /* Сохраняем место чтения при повороте телефона.
+     После поворота текст переносится иначе, высота страницы меняется,
+     и браузер оставляет ту же прокрутку в пикселях — читатель «улетает».
+     Запоминаем абзац у верхнего края и после поворота возвращаем его туда же. */
+  var readAnchor = null, anchorTop = 0, anchorW = window.innerWidth, restoring = false;
+  var BLOCKS = 'p, li, h2, h3, h4, figure, pre, .table-wrap, details, blockquote, .hero, .quick-card, .callout';
+
+  function rememberPlace() {
+    if (restoring || window.innerWidth !== anchorW || document.body.classList.contains('nav-open')) return;
+    if (window.scrollY < 10) { readAnchor = null; return; }
+    var main = document.getElementById('main').getBoundingClientRect();
+    var x = main.left + Math.min(main.width / 2, 200);
+    var y = document.querySelector('.topbar').getBoundingClientRect().bottom + 12;
+    var hit = document.elementFromPoint(x, y);
+    var block = hit && hit.closest && hit.closest(BLOCKS);
+    if (block && content.contains(block)) {
+      readAnchor = block;
+      anchorTop = block.getBoundingClientRect().top;
+    }
+  }
+
+  function restorePlace() {
+    if (!readAnchor) return;
+    var delta = readAnchor.getBoundingClientRect().top - anchorTop;
+    if (Math.abs(delta) > 1) window.scrollTo({ top: window.scrollY + delta, behavior: 'instant' });
+  }
+
+  function onResize() {
+    if (window.innerWidth === anchorW) { onScroll(); return; }   // сменилась только высота (панели Safari)
+    restoring = true;
+    pinned = null;
+    // повторяем, пока браузер доигрывает анимацию поворота и подгружает картинки
+    [0, 120, 300, 600].forEach(function (ms) {
+      setTimeout(function () {
+        restorePlace();
+        if (ms === 600) { anchorW = window.innerWidth; restoring = false; onScroll(); }
+      }, ms);
+    });
+  }
+
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
+  window.addEventListener('resize', onResize);
   toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
   // Поиск
