@@ -685,31 +685,61 @@ details.acc[open] .acc-chev { transform: rotate(90deg); color: var(--accent); }
 /* ---------- Просмотр картинок ---------- */
 #lightbox {
   position: fixed; inset: 0; z-index: 100;
-  display: grid; place-items: center;
-  padding: 56px 24px 24px;
-  background: rgba(5, 8, 14, .88);
+  background: rgba(5, 8, 14, .9);
   backdrop-filter: blur(6px);
-  cursor: zoom-out;
   opacity: 0; transition: opacity .2s;
 }
 #lightbox[hidden] { display: none; }
 #lightbox.show { opacity: 1; }
-#lightbox figure { max-width: min(1400px, 100%); max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+.lb-stage {
+  position: absolute; inset: 0;
+  display: flex;
+  overflow: auto;
+  padding: 64px 24px 56px;
+  cursor: zoom-out;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .25) transparent;
+}
+/* margin:auto — по центру, пока картинка помещается, и нормальная прокрутка, когда нет */
+.lb-stage figure { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 #lightbox img {
-  max-width: 100%; max-height: calc(100vh - 120px);
+  display: block; max-width: none; max-height: none;
   border-radius: 12px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
+  cursor: zoom-in;
+  user-select: none; -webkit-user-drag: none;
   transform: scale(.97); transition: transform .2s;
 }
 #lightbox.show img { transform: none; }
 #lightbox figcaption { color: #cbd5e1; font-size: 14px; text-align: center; max-width: 760px; }
 #lightbox figcaption em { color: inherit; }
-.lb-close {
-  position: absolute; top: 14px; right: 14px;
+
+#lightbox.zoomed img { cursor: grab; border-radius: 4px; }
+#lightbox.zoomed.dragging img { cursor: grabbing; }
+#lightbox.zoomed figcaption { display: none; }
+#lightbox.zoomed .lb-stage { cursor: default; }
+
+.lb-tools { position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; z-index: 2; }
+.lb-btn {
   width: 42px; height: 42px; border-radius: 12px;
   display: grid; place-items: center;
   background: rgba(255, 255, 255, .1); color: #fff; border: 0; cursor: pointer;
+  backdrop-filter: blur(6px);
 }
-.lb-close:hover { background: rgba(255, 255, 255, .2); }
+.lb-btn:hover { background: rgba(255, 255, 255, .2); }
+.lb-btn[hidden] { display: none; }
+#lightbox .ico-minus, #lightbox.zoomed .ico-plus { display: none; }
+#lightbox.zoomed .ico-minus { display: block; }
+
+.lb-hint {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  padding: 6px 12px; border-radius: 999px;
+  font-size: 12.5px; color: #e2e8f0; white-space: nowrap;
+  background: rgba(10, 14, 22, .75);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+.lb-hint:empty { display: none; }
 
 /* =====================================================================
    Адаптивность

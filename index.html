@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -80,16 +80,25 @@
 
 <!-- Просмотр изображений -->
 <div id="lightbox" hidden>
-  <button class="lb-close" aria-label="Закрыть">
-    <svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
-  </button>
-  <figure>
-    <img alt="">
-    <figcaption></figcaption>
-  </figure>
+  <div class="lb-stage">
+    <figure>
+      <img alt="" draggable="false">
+      <figcaption></figcaption>
+    </figure>
+  </div>
+  <div class="lb-tools">
+    <button class="lb-btn lb-zoom" type="button" aria-label="Увеличить" title="Увеличить / уменьшить">
+      <svg width="20" height="20" class="ico-plus" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg>
+      <svg width="20" height="20" class="ico-minus" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/></svg>
+    </button>
+    <button class="lb-btn lb-close" type="button" aria-label="Закрыть" title="Закрыть (Esc)">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="lb-hint"></div>
 </div>
 
-<script src="js/marked.min.js?v=3"></script>
-<script src="js/guide.js?v=3"></script>
+<script src="js/marked.min.js?v=4"></script>
+<script src="js/guide.js?v=4"></script>
 </body>
 </html>

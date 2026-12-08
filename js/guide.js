@@ -336,43 +336,126 @@
     });
   }
 
-  /* Просмотр картинок */
+  /* ------------------------------------------------------------------
+     Просмотр картинок: два уровня
+       1) картинка целиком на экране;
+       2) клик по ней (или кнопка «+») — крупно, двигать мышью / пальцем.
+     ------------------------------------------------------------------ */
   var lb = document.getElementById('lightbox');
+  var lbStage = lb.querySelector('.lb-stage');
   var lbImg = lb.querySelector('img');
   var lbCap = lb.querySelector('figcaption');
-  // Размер в просмотре: на весь экран, мелкие — до двукратного увеличения,
-  // но никогда не меньше, чем картинка уже показана на странице
-  function fitLightbox() {
+  var lbZoomBtn = lb.querySelector('.lb-zoom');
+  var lbHint = lb.querySelector('.lb-hint');
+  var zoomed = false, fitW = 0, zoomW = 0;
+  var touch = window.matchMedia('(hover: none)').matches;
+
+  function calcSizes() {
     var nw = lbImg.naturalWidth, nh = lbImg.naturalHeight;
-    if (!nw || !nh) return;
-    var maxW = window.innerWidth - 48, maxH = window.innerHeight - 120;
-    var scale = Math.min(maxW / nw, maxH / nh, 2);
-    lbImg.style.width = Math.round(nw * scale) + 'px';
+    if (!nw || !nh) return false;
+    var maxW = window.innerWidth - 48, maxH = window.innerHeight - 180;
+    fitW = Math.round(nw * Math.min(maxW / nw, maxH / nh, 2));
+    // крупный вид: оригинальный размер, но минимум вдвое больше, чем «целиком»
+    zoomW = Math.round(Math.max(nw, fitW * 2));
+    return true;
   }
-  lbImg.addEventListener('load', fitLightbox);
-  window.addEventListener('resize', function () { if (!lb.hidden) fitLightbox(); });
+
+  function setHint() {
+    var canZoom = zoomW > fitW * 1.15;
+    lbZoomBtn.hidden = !canZoom;
+    if (!canZoom) { lbHint.textContent = ''; return; }
+    lbHint.textContent = zoomed
+      ? (touch ? 'Двигайте пальцем · нажмите, чтобы уменьшить' : 'Перетаскивайте мышью · клик — уменьшить · Esc — закрыть')
+      : (touch ? 'Нажмите на картинку, чтобы увеличить' : 'Клик по картинке — увеличить');
+  }
+
+  // Переключение масштаба; (fx, fy) — точка картинки (0…1), которая останется под курсором
+  function setZoom(on, fx, fy, clientX, clientY) {
+    if (!calcSizes()) return;
+    if (on && zoomW <= fitW * 1.15) return;
+    zoomed = on;
+    lb.classList.toggle('zoomed', on);
+    lbImg.style.width = (on ? zoomW : fitW) + 'px';
+    setHint();
+    if (!on) { lbStage.scrollTop = 0; lbStage.scrollLeft = 0; return; }
+    if (fx == null) { fx = .5; fy = .5; clientX = window.innerWidth / 2; clientY = window.innerHeight / 2; }
+    var r = lbImg.getBoundingClientRect();
+    lbStage.scrollLeft += (r.left + fx * r.width) - clientX;
+    lbStage.scrollTop += (r.top + fy * r.height) - clientY;
+  }
+
+  function onImgReady() {
+    if (!calcSizes()) return;
+    lbImg.style.width = fitW + 'px';
+    zoomed = false;
+    lb.classList.remove('zoomed');
+    setHint();
+  }
+  lbImg.addEventListener('load', onImgReady);
+  window.addEventListener('resize', function () {
+    if (!lb.hidden && calcSizes()) lbImg.style.width = (zoomed ? zoomW : fitW) + 'px';
+  });
 
   function openLightbox(img, caption) {
     lbImg.style.width = '';
+    zoomed = false;
+    lb.classList.remove('zoomed');
     lbImg.src = img.currentSrc || img.src;
-    if (lbImg.complete) fitLightbox();
     lbImg.alt = img.alt;
     lbCap.innerHTML = caption || img.alt || '';
     lb.hidden = false;
     document.body.classList.add('lb-open');
+    if (lbImg.complete) onImgReady();
+    lbStage.scrollTop = 0; lbStage.scrollLeft = 0;
     requestAnimationFrame(function () { lb.classList.add('show'); });
   }
   function closeLightbox() {
     lb.classList.remove('show');
     document.body.classList.remove('lb-open');
-    setTimeout(function () { lb.hidden = true; lbImg.removeAttribute('src'); }, 200);
+    setTimeout(function () { lb.hidden = true; lbImg.removeAttribute('src'); lb.classList.remove('zoomed'); }, 200);
   }
-  lb.addEventListener('click', closeLightbox);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      if (!lb.hidden) closeLightbox();
-      setNav(false);
+
+  // Перетаскивание мышью в увеличенном виде (на телефоне — обычная прокрутка пальцем)
+  var drag = null, moved = false;
+  lbStage.addEventListener('pointerdown', function (e) {
+    moved = false;
+    if (!zoomed || e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, sl: lbStage.scrollLeft, st: lbStage.scrollTop };
+    lb.classList.add('dragging');
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+    lbStage.scrollLeft = drag.sl - dx;
+    lbStage.scrollTop = drag.st - dy;
+  });
+  window.addEventListener('pointerup', function () {
+    drag = null;
+    lb.classList.remove('dragging');
+  });
+
+  lbStage.addEventListener('click', function (e) {
+    if (moved) { moved = false; return; }   // это было перетаскивание, а не клик
+    if (e.target === lbImg) {
+      var r = lbImg.getBoundingClientRect();
+      setZoom(!zoomed, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, e.clientX, e.clientY);
+      return;
     }
+    if (e.target.closest('figcaption')) return;
+    if (zoomed) setZoom(false); else closeLightbox();   // клик по фону
+  });
+  lbZoomBtn.addEventListener('click', function () { setZoom(!zoomed); });
+  lb.querySelector('.lb-close').addEventListener('click', closeLightbox);
+
+  document.addEventListener('keydown', function (e) {
+    if (!lb.hidden) {
+      if (e.key === 'Escape') { if (zoomed) setZoom(false); else closeLightbox(); }
+      else if (e.key === '+' || e.key === '=') setZoom(true);
+      else if (e.key === '-') setZoom(false);
+      return;
+    }
+    if (e.key === 'Escape') setNav(false);
   });
   content.addEventListener('click', function (e) {
     var btn = e.target.closest('.figure-img');
