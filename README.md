@@ -146,8 +146,8 @@ PS5 Smart Cooler - аппаратная модификация, расширяю
 
 ### 2.2 Выбор установщика
 
-- **Бесплатная версия:** [`PS5_Smart_Cooler_Installer_Monitoring.exe`](https://raw.githubusercontent.com/Walkaman/PS5-Smart-Cooler-guide/ce2f6a940f70e5ad85f635d78d71dc731c30684d/PS5_Smart_Cooler_Installer_Monitoring.exe)
-- **Полная версия:** [`PS5_Smart_Cooler_Installer_Full.exe`](https://raw.githubusercontent.com/Walkaman/PS5-Smart-Cooler-guide/ce2f6a940f70e5ad85f635d78d71dc731c30684d/PS5_Smart_Cooler_Installer_Full.exe)
+- **Бесплатная версия:** [`PS5_Smart_Cooler_Installer_Monitoring.exe`](https://github.com/Walkaman/PS5-Smart-Cooler-guide/raw/main/PS5_Smart_Cooler_Installer_Monitoring.exe)
+- **Полная версия:** [`PS5_Smart_Cooler_Installer_Full.exe`](https://github.com/Walkaman/PS5-Smart-Cooler-guide/raw/main/PS5_Smart_Cooler_Installer_Full.exe)
 
 Для полной версии установщик проверяет Device ID в базе лицензий. Если появляется сообщение `ID НЕТ В БАЗЕ`, передайте Device ID разработчику, дождитесь его добавления и перезапустите установщик.
 
@@ -319,7 +319,7 @@ GPIO8 и GPIO9 для I2C в актуальной версии не исполь
 4. Подключите дополнительную плату к цепи управления PWM между PS5 и вентилятором.
 5. Подключите PWM-сигнал со стороны PS5 к контакту **IN** дополнительной платы.
 6. Подключите контакт **OUT** дополнительной платы к стороне сигнала вентилятора.
-7. При необходимости соедините **PWM OUT** с **GPIO2** для диагностики.
+7. При необходимости соедините **PWM OUT** с **GPIO3** для диагностики.
 8. При использовании RGB подключите **DIN** светодиодного модуля к **GPIO21**.
 
 ![Принципиальная схема устройства](media/schematic1.png)
@@ -430,7 +430,7 @@ GPIO8 и GPIO9 для I2C в актуальной версии не исполь
 
 <a id="wifi-router"></a>
 
-### 4.2. Подключение к домашнему роутеру
+### 4.2 Подключение к домашнему роутеру
 
 1. Подключитесь к сети `PS5_Smart_Cooler`.
 2. Откройте `http://192.168.4.1`.
@@ -454,10 +454,9 @@ ps5-<первые четыре символа Device ID>.local
 
 ![Настройки Wi-Fi](media/11_settings.png)
 
-<a id="wifi-recovery"></a>
 <a id="wifi-scanner"></a>
 
-### 4.2.1. Сканер Wi-Fi сетей
+### 4.2.1 Сканер Wi-Fi сетей
 
 Кнопка **Scan** рядом с полем **Router SSID** запрашивает у ESP32-C3 список доступных Wi-Fi сетей вокруг. Сканирование работает и в режиме точки доступа, и после подключения к роутеру.
 
@@ -473,6 +472,8 @@ ps5-<первые четыре символа Device ID>.local
 - поднесите устройство ближе к роутеру.
 
 > **Примечание:** в режиме точки доступа сканирование кратковременно «подвешивает» веб-сервер на ~1,6 секунды. На некоторых телефонах (особенно iOS) это может вызвать краткий разрыв Wi-Fi соединения с ESP32-C3 — клиент автоматически переподключится, веб-интерфейс восстановится. При работе через домашний роутер (Home Router) такого разрыва нет.
+
+<a id="wifi-recovery"></a>
 
 ### 4.3 Восстановление связи с роутером
 
@@ -1362,8 +1363,8 @@ Device ID отображается в окне монитора порта и в
 
 ## 13. Поддержка и полезные ссылки
 
-- **Установщик полной версии:** [Скачать](https://raw.githubusercontent.com/Walkaman/PS5-Smart-Cooler-guide/ce2f6a940f70e5ad85f635d78d71dc731c30684d/PS5_Smart_Cooler_Installer_Full.exe)
-- **Установщик бесплатной версии:** [Скачать](https://raw.githubusercontent.com/Walkaman/PS5-Smart-Cooler-guide/ce2f6a940f70e5ad85f635d78d71dc731c30684d/PS5_Smart_Cooler_Installer_Monitoring.exe)
+- **Установщик полной версии:** [Скачать](https://github.com/Walkaman/PS5-Smart-Cooler-guide/raw/main/PS5_Smart_Cooler_Installer_Full.exe)
+- **Установщик бесплатной версии:** [Скачать](https://github.com/Walkaman/PS5-Smart-Cooler-guide/raw/main/PS5_Smart_Cooler_Installer_Monitoring.exe)
 - **Чат поддержки PS5 Smart Cooler:** [Telegram](https://t.me/+HshEu_6JjWMwMmRi)
 - **Видео установки на PS5 Fat:** [YouTube](https://www.youtube.com/live/6mHofX9iMcQ)
 - **Видео установки на PS5 Slim:** [YouTube](https://www.youtube.com/watch?v=EusiEZ82cIY&t=4543s)
