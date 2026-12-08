@@ -561,14 +561,17 @@ td.no .mark { background: var(--no-bg); }
 #content .callout p + p { margin-top: 8px; }
 
 /* ---------- Иллюстрации ---------- */
-.figure { margin: 8px 0 26px; }
+.figure { margin: 8px 0 26px; text-align: center; }
 .figure-img {
-  position: relative; display: block; width: 100%;
+  position: relative; display: inline-block; width: auto; max-width: 100%; vertical-align: top;
   padding: 0; border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--surface-2); overflow: hidden; cursor: zoom-in;
 }
 .figure-img img {
-  display: block; width: 100%; height: auto;
+  /* картинка не растягивается больше своего размера и не выше 560px */
+  display: block; width: auto; height: auto;
+  max-width: 100%; max-height: 560px;
+  margin: 0 auto;
   transition: transform .35s ease;
 }
 .figure-img:hover img { transform: scale(1.015); }
@@ -584,6 +587,11 @@ td.no .mark { background: var(--no-bg); }
 .zoom-hint svg { width: 18px; height: 18px; }
 .figure-img:hover .zoom-hint, .figure-img:focus-visible .zoom-hint { opacity: 1; transform: none; }
 @media (hover: none) { .zoom-hint { opacity: .85; transform: none; } }
+
+/* мелкие значки (I2C, SC/PS5 и т. п.) — без рамки и без увеличения */
+.figure-small .figure-img { border: 0; background: none; cursor: default; }
+.figure-small .zoom-hint { display: none; }
+.figure-small .figure-img:hover img { transform: none; }
 
 .figure figcaption {
   margin-top: 10px; font-size: 14px; color: var(--muted); text-align: center;
@@ -688,7 +696,7 @@ details.acc[open] .acc-chev { transform: rotate(90deg); color: var(--accent); }
 #lightbox.show { opacity: 1; }
 #lightbox figure { max-width: min(1400px, 100%); max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 #lightbox img {
-  max-width: 100%; max-height: calc(100vh - 140px);
+  max-width: 100%; max-height: calc(100vh - 120px);
   border-radius: 12px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
   transform: scale(.97); transition: transform .2s;
 }
@@ -758,7 +766,7 @@ details.acc[open] .acc-chev { transform: rotate(90deg); color: var(--accent); }
   h3 { font-size: 18px; margin-top: 32px; flex-wrap: wrap; gap: 8px; }
   .h-anchor { display: none; }
 
-  .gallery { grid-template-columns: minmax(0, 1fr); }
+  .figure-img img { max-height: 460px; }
   pre { padding: 14px; }
   pre code { font-size: 12.5px; }
   .acc-body { padding: 0 14px 6px; }
